@@ -1,6 +1,6 @@
-import mongoose, { type Document, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-export interface IDraft extends Document {
+export interface IDraft {
   id: string;
   title: string;
   content: string;
@@ -8,24 +8,22 @@ export interface IDraft extends Document {
   updatedAt: number;
 }
 
-const DraftSchema = new Schema<IDraft>(
+const DraftSchema = new Schema(
   {
     title: { type: String, default: "Untitled" },
     content: { type: String, default: "" },
   },
   {
     timestamps: { currentTime: () => Date.now() },
+    toJSON: {
+      virtuals: true,
+      versionKey: false,
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret["id"] = String(ret["_id"]);
+        ret["_id"] = undefined;
+      },
+    },
   },
 );
 
-DraftSchema.set("toJSON", {
-  virtuals: true,
-  transform: (_doc, ret) => {
-    ret.id = String(ret._id);
-    ret._id = undefined;
-    ret.__v = undefined;
-    return ret;
-  },
-});
-
-export const DraftModel = mongoose.model<IDraft>("Draft", DraftSchema);
+export const DraftModel = mongoose.model("Draft", DraftSchema);
