@@ -9,7 +9,15 @@ const app = express();
 const PORT = process.env.PORT ?? 5000;
 
 // ── Middleware ────────────────────────────────────────────────────────────────
-app.use(cors({ origin: process.env.APP_URL ?? "http://localhost:3000" }));
+// APP_URL may list several origins, comma-separated. Browsers send origins
+// without a trailing slash, so strip any to keep the match exact.
+const allowedOrigins = (process.env.APP_URL ?? "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+app.use(
+  cors({ origin: allowedOrigins.includes("*") ? "*" : allowedOrigins }),
+);
 app.use(express.json());
 
 // ── Routes ───────────────────────────────────────────────────────────────────
