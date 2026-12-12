@@ -4,6 +4,7 @@ import express from "express";
 import { connectDB } from "./db.js";
 import { requireApiKey } from "./middleware/auth.js";
 import draftsRouter from "./routes/drafts.js";
+import livesRouter from "./routes/lives.js";
 
 const app = express();
 const PORT = process.env.PORT ?? 5000;
@@ -23,6 +24,7 @@ app.use(express.json());
 // ── Routes ───────────────────────────────────────────────────────────────────
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/drafts", requireApiKey, draftsRouter);
+app.use("/api/lives", requireApiKey, livesRouter);
 
 // ── Start ────────────────────────────────────────────────────────────────────
 const MONGO_URI = process.env.MONGO_URI;
