@@ -14,18 +14,16 @@ const DraftSchema = new Schema<IDraft>(
     content: { type: String, default: "" },
   },
   {
-    // Store createdAt / updatedAt as millisecond timestamps (matches frontend)
     timestamps: { currentTime: () => Date.now() },
   },
 );
 
-// Expose _id as id string in JSON responses
 DraftSchema.set("toJSON", {
   virtuals: true,
-  transform: (_doc, ret: Record<string, unknown>) => {
-    ret["id"] = (ret["_id"] as { toString(): string }).toString();
-    ret["_id"] = undefined;
-    ret["__v"] = undefined;
+  transform: (_doc, ret) => {
+    ret.id = String(ret._id);
+    ret._id = undefined;
+    ret.__v = undefined;
     return ret;
   },
 });
