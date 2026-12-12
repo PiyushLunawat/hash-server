@@ -10,7 +10,7 @@ export interface IDraft extends Document {
 
 const DraftSchema = new Schema<IDraft>(
   {
-    title:   { type: String, default: "Untitled" },
+    title: { type: String, default: "Untitled" },
     content: { type: String, default: "" },
   },
   {
@@ -22,10 +22,10 @@ const DraftSchema = new Schema<IDraft>(
 // Expose _id as id string in JSON responses
 DraftSchema.set("toJSON", {
   virtuals: true,
-  transform: (_doc, ret) => {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
+  transform: (_doc, ret: Record<string, unknown>) => {
+    ret["id"] = (ret["_id"] as { toString(): string }).toString();
+    ret["_id"] = undefined;
+    ret["__v"] = undefined;
     return ret;
   },
 });
